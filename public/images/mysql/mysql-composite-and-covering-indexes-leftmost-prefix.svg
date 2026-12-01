@@ -1,0 +1,66 @@
+<svg width="1200" height="860" viewBox="0 0 1200 860" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="860" rx="28" fill="#0D0D0D"/>
+  <path d="M80 130H1120" stroke="#2B2B2B" stroke-width="2"/>
+  <text x="80" y="82" fill="#FB923C" font-family="Arial, sans-serif" font-size="18" letter-spacing="4">ONE COMPOSITE INDEX, SORTED LEFT TO RIGHT</text>
+  <text x="80" y="112" fill="#777777" font-family="Arial, sans-serif" font-size="16">idx_dsc (driver_id, status, created_at) on 1,000,000 trips, MySQL 8.0.45: every leaf entry also carries the primary key id</text>
+
+  <!-- leaf entries -->
+  <text x="80" y="170" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16">Leaf entries, in index order</text>
+  <text x="80" y="192" fill="#888888" font-family="Arial, sans-serif" font-size="13">driver_id | status | created_at | id (implicit PK)</text>
+  <g font-family="Courier New, monospace" font-size="14">
+    <rect x="80" y="206" width="520" height="30" rx="6" fill="#111111" stroke="#333333"/>
+    <text x="94" y="226" fill="#777777">41 | ...  (driver 41 ends here)  |    ...</text>
+    <rect x="80" y="242" width="520" height="30" rx="6" fill="#0F1A21" stroke="#60A5FA"/>
+    <text x="94" y="262" fill="#93B4D6">42 | CANCELLED | 2026-05-04 14:40 |  20129</text>
+    <rect x="80" y="278" width="520" height="30" rx="6" fill="#0F1A21" stroke="#60A5FA"/>
+    <text x="94" y="298" fill="#93B4D6">42 | CANCELLED | ...  (20 entries)  |    ...</text>
+    <rect x="80" y="314" width="520" height="30" rx="6" fill="#13190F" stroke="#4ADE80"/>
+    <text x="94" y="334" fill="#A3D9A5">42 | COMPLETED | 2026-05-01 00:33 |    129</text>
+    <rect x="80" y="350" width="520" height="30" rx="6" fill="#13190F" stroke="#4ADE80"/>
+    <text x="94" y="370" fill="#A3D9A5">42 | COMPLETED | ...  (180 entries) |    ...</text>
+    <rect x="80" y="386" width="520" height="30" rx="6" fill="#1F1710" stroke="#FB923C" stroke-width="2"/>
+    <text x="94" y="406" fill="#FDBA74">42 | COMPLETED | 2026-10-20 ...    |    ...</text>
+    <rect x="80" y="422" width="520" height="30" rx="6" fill="#1F1710" stroke="#FB923C" stroke-width="2"/>
+    <text x="94" y="442" fill="#FDBA74">42 | COMPLETED | 2026-10-26 ...    |    ...</text>
+    <rect x="80" y="458" width="520" height="30" rx="6" fill="#111111" stroke="#333333"/>
+    <text x="94" y="478" fill="#777777">43 | ...  (driver 43 starts here)|    ...</text>
+  </g>
+
+  <!-- brackets -->
+  <path d="M612 244V448" stroke="#60A5FA" stroke-width="2"/>
+  <text x="624" y="300" fill="#93B4D6" font-family="Courier New, monospace" font-size="13">driver_id = 42</text>
+  <text x="624" y="318" fill="#888888" font-family="Arial, sans-serif" font-size="12">key_len 5 (INT NULL: 4 + 1)</text>
+  <path d="M780 316V448" stroke="#4ADE80" stroke-width="2"/>
+  <text x="792" y="364" fill="#A3D9A5" font-family="Courier New, monospace" font-size="13">+ status = 'COMPLETED'</text>
+  <text x="792" y="382" fill="#888888" font-family="Arial, sans-serif" font-size="12">key_len 55 (+ VARCHAR(12) utf8mb4: 48 + 2)</text>
+  <path d="M780 388V448" stroke="#FB923C" stroke-width="3"/>
+  <text x="792" y="418" fill="#FDBA74" font-family="Courier New, monospace" font-size="13">+ created_at &gt;= '2026-10-20'</text>
+  <text x="792" y="436" fill="#888888" font-family="Arial, sans-serif" font-size="12">key_len 60 (+ DATETIME: 5); 8 rows</text>
+
+  <!-- rules -->
+  <rect x="80" y="520" width="500" height="170" rx="12" fill="#13190F" stroke="#4ADE80" stroke-width="2"/>
+  <text x="100" y="552" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16">Can seek (a contiguous slice)</text>
+  <g font-family="Courier New, monospace" font-size="13" fill="#A3D9A5">
+    <text x="100" y="582">driver_id                         -&gt; 200 entries</text>
+    <text x="100" y="604">driver_id, status                 -&gt; 180</text>
+    <text x="100" y="626">driver_id, status, created_at rng -&gt; 8</text>
+    <text x="100" y="648">driver_id, status IN (..), rng    -&gt; 8</text>
+    <text x="100" y="670">ORDER BY created_at after both =  -&gt; no sort</text>
+  </g>
+
+  <rect x="620" y="520" width="500" height="170" rx="12" fill="#1A1111" stroke="#F87171" stroke-width="2"/>
+  <text x="640" y="552" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16">Cannot seek past the gap</text>
+  <g font-family="Courier New, monospace" font-size="13" fill="#E8A0A0">
+    <text x="640" y="582">status only / created_at only -&gt; full scan</text>
+    <text x="640" y="604">                (or skip scan if covering)</text>
+    <text x="640" y="626">driver_id, created_at rng  -&gt; seek on 5 bytes,</text>
+    <text x="640" y="648">                              ICP checks the rest</text>
+    <text x="640" y="670">driver_id, status &gt; 'C', rng -&gt; 200 entries read</text>
+  </g>
+
+  <!-- covering -->
+  <rect x="80" y="720" width="1040" height="100" rx="12" fill="#111111" stroke="#FB923C" stroke-width="2"/>
+  <text x="100" y="752" fill="#FB923C" font-family="Arial, sans-serif" font-size="16">Covering or not</text>
+  <text x="100" y="780" fill="#AAAAAA" font-family="Arial, sans-serif" font-size="14">SELECT id, created_at ... WHERE driver_id = 42 AND status = 'COMPLETED'  -&gt;  "Using index": answered from these entries alone (id is in every entry).</text>
+  <text x="100" y="804" fill="#AAAAAA" font-family="Arial, sans-serif" font-size="14">SELECT fare_paise ...  -&gt;  one primary-key lookup in the clustered index per matching entry. 250 drivers: medians 145 to 357 ms, covering about 30 ms.</text>
+</svg>

@@ -6,6 +6,7 @@ import { javaPhases } from "./java";
 import { java8Phases } from "./java-8";
 import { multithreadingPhases } from "./multithreading";
 import { mysqlPhases } from "./mysql";
+import { postgresqlPhases } from "./postgresql";
 import * as roadmap from "./roadmap";
 import { systemDesignPhases } from "./system-design";
 
@@ -46,7 +47,7 @@ export const categories: Category[] = [
   ),
   track(
     { slug: "postgresql", title: "PostgreSQL", unit: "Lesson", description: "Postgres data types, indexes, MVCC and VACUUM, locking with SKIP LOCKED, query plans, partitioning and using it from Spring Boot." },
-    roadmap.postgresqlPhases,
+    postgresqlPhases,
   ),
   track(
     { slug: "design-patterns", title: "Design Patterns", unit: "Lesson", description: "The classic patterns and the backend ones, with where Spring already uses them." },
